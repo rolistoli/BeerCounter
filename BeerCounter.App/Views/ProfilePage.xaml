@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:BeerCounter.App.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+             x:Class="BeerCounter.App.Views.ProfilePage"
+             x:DataType="viewModels:ProfileViewModel"
+             Title="Perfil">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <RefreshView Command="{Binding RefreshCommand}"
+                 IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding UsernameTitle}"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Ink}" />
+                    <Label Text="{Binding ApiUrl}"
+                           TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Border Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Hoje"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding TodayText}"
+                                   FontSize="25"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Semana"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding WeekText}"
+                                   FontSize="25"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Mes"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding MonthText}"
+                                   FontSize="25"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            Grid.Column="1"
+                            Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Total"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding AllTimeText}"
+                                   FontSize="25"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border Stroke="{StaticResource Line}"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Ultimos 7 dias"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Ink}" />
+                        <CollectionView ItemsSource="{Binding DailyBreakdownItems}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:DailyBreakdownItem">
+                                    <Grid Padding="0,8"
+                                          ColumnDefinitions="92,*,Auto"
+                                          RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding Day}"
+                                               TextColor="{StaticResource Muted}" />
+                                        <Label Grid.Column="2"
+                                               Text="{Binding TotalText}"
+                                               TextColor="{StaticResource Ink}"
+                                               FontAttributes="Bold" />
+                                        <ProgressBar Grid.Row="1"
+                                                     Grid.Column="1"
+                                                     Grid.ColumnSpan="2"
+                                                     Margin="0,6,0,0"
+                                                     Progress="{Binding Progress}"
+                                                     ProgressColor="{StaticResource Accent}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Stroke="{StaticResource Line}"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Os teus registos recentes"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Ink}" />
+                        <Label Text="Ainda nao tens registos."
+                               TextColor="{StaticResource Muted}"
+                               IsVisible="{Binding IsEntriesEmpty}" />
+                        <CollectionView ItemsSource="{Binding Entries}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:BeerEntryListItem">
+                                    <Grid Padding="0,10"
+                                          ColumnDefinitions="*,Auto"
+                                          RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding QuantityText}"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Ink}" />
+                                        <Label Grid.Row="1"
+                                               Text="{Binding CreatedAtText}"
+                                               TextColor="{StaticResource Muted}" />
+                                        <Button Grid.Column="1"
+                                                Grid.RowSpan="2"
+                                                Text="Remover"
+                                                BackgroundColor="{StaticResource Danger}"
+                                                Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type viewModels:ProfileViewModel}}}"
+                                                CommandParameter="{Binding Id}"
+                                                IsEnabled="{Binding IsNotBusy, Source={RelativeSource AncestorType={x:Type viewModels:ProfileViewModel}}}"
+                                                VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid>
+                    <Button Text="Terminar sessao"
+                            BackgroundColor="{StaticResource Danger}"
+                            Command="{Binding LogoutCommand}"
+                            IsEnabled="{Binding IsNotBusy}" />
+                </Grid>
+
+                <Label Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatusMessage}"
+                       TextColor="{StaticResource Danger}"
+                       LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

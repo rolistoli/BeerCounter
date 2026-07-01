@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:BeerCounter.App.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+             x:Class="BeerCounter.App.Views.DashboardPage"
+             x:DataType="viewModels:DashboardViewModel"
+             Title="Dashboard">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <RefreshView Command="{Binding RefreshCommand}"
+                 IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Dashboard"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Ink}" />
+                    <Label Text="{Binding WeekRange}"
+                           TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Total da semana"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding WeekTotalText}"
+                                   FontSize="26"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Stroke="{StaticResource Line}"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="14">
+                        <VerticalStackLayout>
+                            <Label Text="Participantes"
+                                   TextColor="{StaticResource Muted}"
+                                   FontSize="12" />
+                            <Label Text="{Binding ParticipantsText}"
+                                   FontSize="26"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border Stroke="{StaticResource Line}"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Top 10 desta semana"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Ink}" />
+                        <Label Text="Ainda nao ha registos esta semana."
+                               TextColor="{StaticResource Muted}"
+                               IsVisible="{Binding IsRankingEmpty}" />
+                        <CollectionView ItemsSource="{Binding RankingItems}"
+                                        SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:WeeklyRankingItem">
+                                    <Grid Padding="0,8"
+                                          RowDefinitions="Auto,Auto"
+                                          ColumnDefinitions="36,*,Auto">
+                                        <Label Text="{Binding Position}"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Muted}"
+                                               VerticalOptions="Center" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Username}"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Ink}" />
+                                        <Label Grid.Column="2"
+                                               Text="{Binding TotalText}"
+                                               TextColor="{StaticResource Muted}" />
+                                        <ProgressBar Grid.Row="1"
+                                                     Grid.Column="1"
+                                                     Grid.ColumnSpan="2"
+                                                     Margin="0,6,0,0"
+                                                     Progress="{Binding Progress}"
+                                                     ProgressColor="{StaticResource Accent}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatusMessage}"
+                       TextColor="{StaticResource Danger}"
+                       LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

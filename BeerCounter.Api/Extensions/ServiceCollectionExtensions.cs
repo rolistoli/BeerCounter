@@ -1,13 +1,10 @@
-using BeerCounter.Api.Data;
-using BeerCounter.Api.Modules.Auth;
-using BeerCounter.Api.Modules.BeerEntries;
-using BeerCounter.Api.Modules.Rankings;
-using BeerCounter.Api.Modules.Users;
-using BeerCounter.Api.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using BeerCounter.Api.Authentication;
+using BeerCounter.Application;
+using BeerCounter.Application.Abstractions.Security;
+using BeerCounter.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BeerCounter.Api.Extensions;
 
@@ -17,17 +14,22 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
+        services.AddControllers();
+        services.AddApplication();
+        services.AddInfrastructure(configuration);
+        services.AddScoped<ITokenGenerator, JwtTokenService>();
+        services.AddJwtAuthentication(configuration);
 
-        var jwtKey = configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("Jwt:Key is missing.");
+        return services;
+    }
 
-        var jwtIssuer = configuration["Jwt:Issuer"]
-            ?? throw new InvalidOperationException("Jwt:Issuer is missing.");
-
-        var jwtAudience = configuration["Jwt:Audience"]
-            ?? throw new InvalidOperationException("Jwt:Audience is missing.");
+    private static IServiceCollection AddJwtAuthentication(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var jwtKey = GetRequiredConfigurationValue(configuration, "Jwt:Key");
+        var jwtIssuer = GetRequiredConfigurationValue(configuration, "Jwt:Issuer");
+        var jwtAudience = GetRequiredConfigurationValue(configuration, "Jwt:Audience");
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -46,18 +48,18 @@ public static class ServiceCollectionExtensions
                     ),
 
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
-                };
-            });
+                ClockSkew = TimeSpan.Zero
+            };
+        });
 
         services.AddAuthorization();
 
-        services.AddScoped<JwtTokenService>(); 
-        services.AddScoped<AuthService>();
-        services.AddScoped<BeerEntryService>();
-        services.AddScoped<RankingService>();
-        services.AddScoped<UserService>();
-
         return services;
+    }
+
+    private static string GetRequiredConfigurationValue(IConfiguration configuration, string key)
+    {
+        return configuration[key]
+            ?? throw new InvalidOperationException($"{key} is missing.");
     }
 }

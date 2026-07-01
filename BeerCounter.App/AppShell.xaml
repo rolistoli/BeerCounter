@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="BeerCounter.App.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:BeerCounter.App.Views"
+    Title="BeerCounter">
+
+    <TabBar>
+        <ShellContent
+            Title="Cervejas"
+            ContentTemplate="{DataTemplate views:BeerEntriesPage}"
+            Route="beer-entries" />
+
+        <ShellContent
+            Title="Dashboard"
+            ContentTemplate="{DataTemplate views:DashboardPage}"
+            Route="dashboard" />
+
+        <ShellContent
+            Title="Perfil"
+            ContentTemplate="{DataTemplate views:ProfilePage}"
+            Route="profile" />
+    </TabBar>
+
+</Shell>

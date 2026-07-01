@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+             x:Class="BeerCounter.App.Views.BeerEntriesPage"
+             x:DataType="viewModels:BeerEntriesViewModel"
+             Title="Cervejas">
+    <RefreshView Command="{Binding RefreshCommand}"
+                 IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="18">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Registar cerveja"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Ink}" />
+                    <Label Text="Toca na cerveja quando a rodada acontece."
+                           TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+
+                <Border Stroke="{StaticResource Line}"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10">
+                    <Grid HeightRequest="520"
+                          HorizontalOptions="Fill">
+                        <Border WidthRequest="150"
+                                HeightRequest="150"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                TranslationX="92"
+                                TranslationY="74"
+                                BackgroundColor="#F5B942"
+                                Opacity="{Binding BellyPulseOpacity}"
+                                Scale="{Binding BellyPulseScale}"
+                                StrokeShape="RoundRectangle 75"
+                                ZIndex="1" />
+
+                        <Image Source="drinker.png"
+                               Aspect="AspectFit"
+                               HeightRequest="300"
+                               WidthRequest="300"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               Opacity="{Binding DrinkerOpacity}"
+                               Scale="{Binding DrinkerScale}"
+                               Rotation="{Binding DrinkerRotation}"
+                               TranslationX="{Binding DrinkerTranslationX}"
+                               TranslationY="{Binding DrinkerTranslationY}"
+                               ZIndex="4" />
+
+                        <Border WidthRequest="106"
+                                HeightRequest="62"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                TranslationX="{Binding BurpBubbleTranslationX}"
+                                TranslationY="{Binding BurpBubbleTranslationY}"
+                                BackgroundColor="#FFFFFF"
+                                Stroke="{StaticResource Accent}"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 31"
+                                Opacity="{Binding BurpBubbleOpacity}"
+                                Scale="{Binding BurpBubbleScale}"
+                                ZIndex="7">
+                            <Label Text="BURP!"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" />
+                        </Border>
+
+                        <Border HeightRequest="340"
+                                WidthRequest="340"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Stroke="{StaticResource Accent}"
+                                StrokeThickness="6"
+                                StrokeShape="RoundRectangle 170"
+                                BackgroundColor="#FFF4D4"
+                                Padding="34"
+                                ZIndex="3"
+                                Opacity="{Binding BeerButtonOpacity}"
+                                Scale="{Binding BeerButtonScale}"
+                                InputTransparent="{Binding IsBusy}"
+                                SemanticProperties.Description="Apontar cerveja">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AddBeerCommand}" />
+                            </Border.GestureRecognizers>
+                            <Image Source="beer_glass.png"
+                                   Aspect="AspectFit"
+                                   HeightRequest="250"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   Opacity="{Binding BeerImageOpacity}"
+                                   Scale="{Binding BeerImageScale}" />
+                        </Border>
+
+                        <Image Source="beer_glass.png"
+                               Aspect="AspectFit"
+                               HeightRequest="250"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               Opacity="{Binding FlyingBeerOpacity}"
+                               Scale="{Binding FlyingBeerScale}"
+                               Rotation="{Binding FlyingBeerRotation}"
+                               TranslationX="{Binding FlyingBeerTranslationX}"
+                               TranslationY="{Binding FlyingBeerTranslationY}"
+                               ZIndex="6" />
+                    </Grid>
+                </Border>
+
+                <ActivityIndicator IsVisible="{Binding IsBusy}"
+                                   IsRunning="{Binding IsBusy}" />
+                <Label Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatusMessage}"
+                       TextColor="{StaticResource Danger}"
+                       LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

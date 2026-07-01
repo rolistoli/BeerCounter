@@ -11,6 +11,6 @@ app.MapGet("/", () => "BeerCounter API is running");
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapBeerCounterEndpoints();
+app.MapControllers();
 
 app.Run();

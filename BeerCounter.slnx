@@ -1,4 +1,8 @@
 <Solution>
   <Project Path="BeerCounter.Api/BeerCounter.Api.csproj" />
-  <Project Path="BeerCounter.Lib/BeerCounter.Lib.csproj" />
+  <Project Path="BeerCounter.App/BeerCounter.App.csproj" />
+  <Project Path="BeerCounter.Application/BeerCounter.Application.csproj" />
+  <Project Path="BeerCounter.Contracts/BeerCounter.Contracts.csproj" />
+  <Project Path="BeerCounter.Domain/BeerCounter.Domain.csproj" />
+  <Project Path="BeerCounter.Infrastructure/BeerCounter.Infrastructure.csproj" />
 </Solution>
