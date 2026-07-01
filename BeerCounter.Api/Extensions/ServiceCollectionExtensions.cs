@@ -52,7 +52,7 @@ public static class ServiceCollectionExtensions
 
         services.AddAuthorization();
 
-        services.AddScoped<JwtTokenService>();
+        services.AddScoped<JwtTokenService>(); 
         services.AddScoped<AuthService>();
         services.AddScoped<BeerEntryService>();
         services.AddScoped<RankingService>();
