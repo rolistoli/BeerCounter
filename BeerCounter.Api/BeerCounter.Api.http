@@ -1,0 +1,6 @@
+@BeerCounter.Api_HostAddress = http://localhost:5066
+
+GET {{BeerCounter.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

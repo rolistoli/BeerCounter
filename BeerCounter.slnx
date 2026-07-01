@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BeerCounter.Api/BeerCounter.Api.csproj" />
+  <Project Path="BeerCounter.Lib/BeerCounter.Lib.csproj" />
+</Solution>
