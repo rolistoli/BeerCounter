@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
-             x:Class="BeerCounter.App.Views.LoginPage"
-             x:DataType="viewModels:LoginViewModel"
-             Shell.NavBarIsVisible="False"
-             Title="Entrar">
-    <ContentPage.Behaviors>
-        <toolkit:EventToCommandBehavior EventName="Appearing"
-                                        Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
-
+<controls:BaseRefreshPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                                  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                                  xmlns:controls="clr-namespace:BeerCounter.App.Controls"
+                                  xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+                                  x:Class="BeerCounter.App.Views.LoginPage"
+                                  x:DataType="viewModels:LoginViewModel"
+                                  Shell.NavBarIsVisible="False"
+                                  Title="Entrar"
+                                  UseRefreshView="False">
     <ScrollView>
         <VerticalStackLayout Padding="24,40" Spacing="18">
             <VerticalStackLayout Spacing="4">
@@ -67,8 +63,6 @@
                                 IsEnabled="{Binding IsNotBusy}" />
                     </Grid>
 
-                    <ActivityIndicator IsVisible="{Binding IsBusy}"
-                                       IsRunning="{Binding IsBusy}" />
                     <Label Text="{Binding StatusMessage}"
                            IsVisible="{Binding HasStatusMessage}"
                            TextColor="{StaticResource Danger}"
@@ -77,4 +71,4 @@
             </Border>
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</controls:BaseRefreshPage>

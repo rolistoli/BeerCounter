@@ -1,20 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:BeerCounter.App.Models"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
-             x:Class="BeerCounter.App.Views.ProfilePage"
-             x:DataType="viewModels:ProfileViewModel"
-             Title="Perfil">
-    <ContentPage.Behaviors>
-        <toolkit:EventToCommandBehavior EventName="Appearing"
-                                        Command="{Binding AppearingCommand}" />
-    </ContentPage.Behaviors>
-
-    <RefreshView Command="{Binding RefreshCommand}"
-                 IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
-        <ScrollView>
+<controls:BaseRefreshPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                                  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                                  xmlns:controls="clr-namespace:BeerCounter.App.Controls"
+                                  xmlns:models="clr-namespace:BeerCounter.App.Models"
+                                  xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+                                  x:Class="BeerCounter.App.Views.ProfilePage"
+                                  x:DataType="viewModels:ProfileViewModel"
+                                  Title="Perfil">
+    <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="16">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding UsernameTitle}"
@@ -179,5 +172,4 @@
                        LineBreakMode="WordWrap" />
             </VerticalStackLayout>
         </ScrollView>
-    </RefreshView>
-</ContentPage>
+</controls:BaseRefreshPage>
