@@ -1,5 +1,6 @@
 using System.Net;
 using BeerCounter.App.Services;
+using BeerCounter.Contracts.BeerEntries;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,6 +12,10 @@ public partial class BeerEntriesViewModel : BaseViewModel
     private readonly AppSession _session;
     private readonly IAppNavigator _navigator;
     private readonly IDialogService _dialogs;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Last24HoursTotalText))]
+    public partial int Last24HoursTotal { get; set; }
 
     [ObservableProperty]
     public partial double BeerButtonScale { get; set; }
@@ -57,6 +62,23 @@ public partial class BeerEntriesViewModel : BaseViewModel
     [ObservableProperty]
     public partial double BurpBubbleTranslationY { get; set; }
 
+    [ObservableProperty]
+    public partial double TotalCounterScale { get; set; }
+
+    [ObservableProperty]
+    public partial double PlusOneOpacity { get; set; }
+
+    [ObservableProperty]
+    public partial double PlusOneScale { get; set; }
+
+    [ObservableProperty]
+    public partial double PlusOneTranslationY { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsAddBeerEnabled { get; set; }
+
+    public string Last24HoursTotalText => Last24HoursTotal.ToString();
+
     public BeerEntriesViewModel(
         BeerCounterApiClient apiClient,
         AppSession session,
@@ -67,18 +89,25 @@ public partial class BeerEntriesViewModel : BaseViewModel
         _session = session;
         _navigator = navigator;
         _dialogs = dialogs;
+        IsAddBeerEnabled = true;
         ResetAnimationState();
+    }
+
+    [RelayCommand]
+    private async Task AppearingAsync()
+    {
+        await LoadLast24HoursTotalAsync();
     }
 
     [RelayCommand]
     private async Task AddBeerAsync()
     {
-        if (IsBusy)
+        if (!IsAddBeerEnabled)
         {
             return;
         }
 
-        IsBusy = true;
+        IsAddBeerEnabled = false;
         BeerButtonOpacity = 0.74;
         ClearStatus();
 
@@ -86,13 +115,13 @@ public partial class BeerEntriesViewModel : BaseViewModel
         {
             var result = await _apiClient.CreateBeerEntryAsync(1);
 
-            if (!result.IsSuccess)
+            if (!result.IsSuccess || result.Value is null)
             {
                 await HandleFailureAsync(result.StatusCode, result.ErrorMessage);
                 return;
             }
 
-            await AnimateDrinkAsync();
+            await AnimateBeerAddedAsync(result.Value.Quantity);
         }
         catch (Exception ex)
         {
@@ -102,15 +131,58 @@ public partial class BeerEntriesViewModel : BaseViewModel
         {
             BeerButtonOpacity = 1;
             ResetAnimationState();
-            IsBusy = false;
+            IsAddBeerEnabled = true;
         }
     }
 
     [RelayCommand]
-    private void Refresh()
+    private async Task RefreshAsync()
     {
+        await LoadLast24HoursTotalAsync();
+    }
+
+    private async Task LoadLast24HoursTotalAsync()
+    {
+        if (!IsAddBeerEnabled)
+        {
+            IsRefreshing = false;
+            return;
+        }
+
+        IsRefreshing = true;
         ClearStatus();
-        IsRefreshing = false;
+
+        try
+        {
+            var result = await _apiClient.GetBeerEntriesAsync();
+
+            if (!result.IsSuccess || result.Value is null)
+            {
+                await HandleFailureAsync(result.StatusCode, result.ErrorMessage);
+                return;
+            }
+
+            BindLast24HoursTotal(result.Value);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Nao foi possivel carregar o total das ultimas 24 horas. {ex.Message}");
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
+
+    private void BindLast24HoursTotal(IReadOnlyList<BeerEntryResponse> entries)
+    {
+        var since = DateTime.Now.AddHours(-24);
+
+        Last24HoursTotal = entries
+            .Where(entry =>
+                string.Equals(entry.Username, _session.Username, StringComparison.OrdinalIgnoreCase) &&
+                entry.CreatedAt.ToLocalTime() >= since)
+            .Sum(entry => entry.Quantity);
     }
 
     private async Task HandleFailureAsync(HttpStatusCode statusCode, string? message)
@@ -126,58 +198,68 @@ public partial class BeerEntriesViewModel : BaseViewModel
         ShowError(message ?? "Nao foi possivel contactar a API.");
     }
 
-    private async Task AnimateDrinkAsync()
+    private async Task AnimateBeerAddedAsync(int quantity)
     {
         ResetAnimationState();
+        BeerButtonOpacity = 1;
 
         await Task.WhenAll(
-            TweenAsync(BeerButtonScale, 1.06, 130, value => BeerButtonScale = value, CubicOut),
-            TweenAsync(BeerImageScale, 1.08, 130, value => BeerImageScale = value, CubicOut));
+            TweenAsync(BeerButtonScale, 0.94, 120, value => BeerButtonScale = value, CubicOut),
+            TweenAsync(BeerImageScale, 0.94, 120, value => BeerImageScale = value, CubicOut));
+
+        await Task.WhenAll(
+            TweenAsync(BeerButtonScale, 1.03, 140, value => BeerButtonScale = value, CubicOut),
+            TweenAsync(BeerImageScale, 1.04, 140, value => BeerImageScale = value, CubicOut));
 
         FlyingBeerOpacity = 1;
         BeerImageOpacity = 0;
+        BurpBubbleOpacity = 1;
+        BurpBubbleScale = 0.9;
 
         await Task.WhenAll(
-            TweenAsync(BeerButtonScale, 0.9, 180, value => BeerButtonScale = value, CubicInOut),
-            TweenAsync(FlyingBeerScale, 1.08, 180, value => FlyingBeerScale = value, CubicOut),
-            TweenAsync(FlyingBeerRotation, -10, 180, value => FlyingBeerRotation = value, CubicOut));
+            TweenAsync(FlyingBeerTranslationY, 236, 520, value => FlyingBeerTranslationY = value, CubicInOut),
+            TweenAsync(FlyingBeerScale, 0.42, 520, value => FlyingBeerScale = value, CubicInOut),
+            TweenAsync(FlyingBeerRotation, 16, 520, value => FlyingBeerRotation = value, CubicInOut),
+            TweenAsync(BeerButtonScale, 0.98, 520, value => BeerButtonScale = value, CubicInOut),
+            TweenAsync(BurpBubbleScale, 1, 180, value => BurpBubbleScale = value, SpringOut));
+
+        Last24HoursTotal += quantity;
+        PlusOneOpacity = 1;
+        PlusOneScale = 0.8;
+        PlusOneTranslationY = 16;
 
         await Task.WhenAll(
-            TweenAsync(FlyingBeerTranslationX, 86, 420, value => FlyingBeerTranslationX = value, CubicInOut),
-            TweenAsync(FlyingBeerTranslationY, -106, 420, value => FlyingBeerTranslationY = value, CubicInOut),
-            TweenAsync(FlyingBeerScale, 0.55, 420, value => FlyingBeerScale = value, CubicInOut),
-            TweenAsync(FlyingBeerRotation, 24, 420, value => FlyingBeerRotation = value, CubicInOut));
+            PulseCounterAsync(),
+            AnimatePlusOneAsync());
 
         await Task.WhenAll(
-            TweenAsync(FlyingBeerTranslationX, 116, 220, value => FlyingBeerTranslationX = value, CubicIn),
-            TweenAsync(FlyingBeerTranslationY, -128, 220, value => FlyingBeerTranslationY = value, CubicIn),
-            TweenAsync(FlyingBeerScale, 0.08, 220, value => FlyingBeerScale = value, CubicIn),
-            TweenAsync(FlyingBeerOpacity, 0, 160, value => FlyingBeerOpacity = value, CubicIn));
+            TweenAsync(FlyingBeerTranslationY, 0, 440, value => FlyingBeerTranslationY = value, CubicInOut),
+            TweenAsync(FlyingBeerScale, 1, 440, value => FlyingBeerScale = value, CubicInOut),
+            TweenAsync(FlyingBeerRotation, 0, 440, value => FlyingBeerRotation = value, CubicInOut),
+            TweenAsync(BeerButtonScale, 1.04, 300, value => BeerButtonScale = value, CubicOut));
+
+        FlyingBeerOpacity = 0;
 
         await Task.WhenAll(
-            TweenAsync(BellyPulseOpacity, 0.28, 90, value => BellyPulseOpacity = value, CubicOut),
-            TweenAsync(BellyPulseScale, 1.18, 190, value => BellyPulseScale = value, CubicOut));
-
-        await Task.WhenAll(
-            TweenAsync(BellyPulseOpacity, 0, 190, value => BellyPulseOpacity = value, CubicIn),
-            TweenAsync(BellyPulseScale, 1.45, 190, value => BellyPulseScale = value, CubicIn));
-
-        await Task.WhenAll(
-            TweenAsync(BurpBubbleOpacity, 1, 120, value => BurpBubbleOpacity = value, CubicOut),
-            TweenAsync(BurpBubbleScale, 1, 220, value => BurpBubbleScale = value, SpringOut),
-            TweenAsync(BurpBubbleTranslationX, 118, 220, value => BurpBubbleTranslationX = value, CubicOut),
-            TweenAsync(BurpBubbleTranslationY, -156, 220, value => BurpBubbleTranslationY = value, CubicOut));
-
-        await Task.WhenAll(
-            TweenAsync(BurpBubbleTranslationX, 128, 420, value => BurpBubbleTranslationX = value, CubicOut),
-            TweenAsync(BurpBubbleTranslationY, -188, 420, value => BurpBubbleTranslationY = value, CubicOut),
-            TweenAsync(BurpBubbleOpacity, 0, 420, value => BurpBubbleOpacity = value, CubicIn),
-            TweenAsync(BeerButtonScale, 1.04, 220, value => BeerButtonScale = value, CubicOut));
-
-        await Task.WhenAll(
-            TweenAsync(BeerButtonScale, 1, 260, value => BeerButtonScale = value, BounceOut),
-            TweenAsync(BeerImageOpacity, 1, 180, value => BeerImageOpacity = value, CubicOut),
+            TweenAsync(BurpBubbleOpacity, 0, 160, value => BurpBubbleOpacity = value, CubicIn),
+            TweenAsync(BurpBubbleScale, 0.9, 160, value => BurpBubbleScale = value, CubicIn),
+            TweenAsync(BeerImageOpacity, 1, 160, value => BeerImageOpacity = value, CubicOut),
+            TweenAsync(BeerButtonScale, 1, 180, value => BeerButtonScale = value, BounceOut),
             TweenAsync(BeerImageScale, 1, 180, value => BeerImageScale = value, CubicOut));
+    }
+
+    private async Task PulseCounterAsync()
+    {
+        await TweenAsync(TotalCounterScale, 1.16, 120, value => TotalCounterScale = value, CubicOut);
+        await TweenAsync(TotalCounterScale, 1, 220, value => TotalCounterScale = value, BounceOut);
+    }
+
+    private async Task AnimatePlusOneAsync()
+    {
+        await Task.WhenAll(
+            TweenAsync(PlusOneTranslationY, -30, 560, value => PlusOneTranslationY = value, CubicOut),
+            TweenAsync(PlusOneScale, 1.24, 560, value => PlusOneScale = value, CubicOut),
+            TweenAsync(PlusOneOpacity, 0, 560, value => PlusOneOpacity = value, CubicIn));
     }
 
     private void ResetAnimationState()
@@ -194,9 +276,13 @@ public partial class BeerEntriesViewModel : BaseViewModel
         BellyPulseOpacity = 0;
         BellyPulseScale = 0.5;
         BurpBubbleOpacity = 0;
-        BurpBubbleScale = 0.35;
+        BurpBubbleScale = 0.84;
         BurpBubbleTranslationX = 120;
         BurpBubbleTranslationY = -142;
+        TotalCounterScale = 1;
+        PlusOneOpacity = 0;
+        PlusOneScale = 0.8;
+        PlusOneTranslationY = 16;
     }
 
     private static async Task TweenAsync(

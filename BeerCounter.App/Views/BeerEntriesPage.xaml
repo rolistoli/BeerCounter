@@ -1,80 +1,132 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <controls:BaseRefreshPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                                  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                                  xmlns:controls="clr-namespace:BeerCounter.App.Controls"
-                                  xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
-                                  x:Class="BeerCounter.App.Views.BeerEntriesPage"
-                                  x:DataType="viewModels:BeerEntriesViewModel"
-                                  Title="Cervejas">
+                          xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                          xmlns:controls="clr-namespace:BeerCounter.App.Controls"
+                          xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
+                          x:Class="BeerCounter.App.Views.BeerEntriesPage"
+                          x:DataType="viewModels:BeerEntriesViewModel">
 
     <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="18">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="Registar cerveja"
-                           FontSize="28"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource Ink}" />
-                    <Label Text="Toca na cerveja quando a rodada acontece."
-                           TextColor="{StaticResource Muted}" />
-                </VerticalStackLayout>
+        <VerticalStackLayout Padding="20" Spacing="18">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Registar cerveja"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Ink}" />
+            </VerticalStackLayout>
 
-                <Border Stroke="{StaticResource Line}"
-                        BackgroundColor="{StaticResource Surface}"
-                        StrokeShape="RoundRectangle 8"
-                        Padding="10">
-
-                    <StackLayout>
-                        <Border Padding="25"
-                                HorizontalOptions="Center"
-                                VerticalOptions="Center"
-                                BackgroundColor="#FFFFFF"
-                                Stroke="{StaticResource Accent}"
-                                StrokeThickness="2"
-                                StrokeShape="RoundRectangle 32"
-                                Opacity="1"
-                                TranslationX="{Binding BurpBubbleTranslationX}"
-                                TranslationY="{Binding BurpBubbleTranslationY}"
-                                Scale="{Binding BurpBubbleScale}">
+            <Border Stroke="{StaticResource Line}"
+                    BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="10">
+                <Grid HeightRequest="430"
+                      WidthRequest="260"
+                      HorizontalOptions="Center">
+                    <VerticalStackLayout Spacing="18"
+                                         HorizontalOptions="Center">
+                        <Grid HeightRequest="250"
+                              WidthRequest="260"
+                              HorizontalOptions="Center">
+                            <Border HeightRequest="240"
+                                    WidthRequest="240"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center"
+                                    Stroke="{StaticResource Accent}"
+                                    StrokeThickness="6"
+                                    StrokeShape="RoundRectangle 120"
+                                    BackgroundColor="#FFF4D4"
+                                    Padding="34"
+                                    Opacity="{Binding BeerButtonOpacity}"
+                                    Scale="{Binding BeerButtonScale}"
+                                    SemanticProperties.Description="Apontar cerveja">
+                                <ImageButton Source="beer_glass.png"
+                                             Aspect="AspectFit"
+                                             BackgroundColor="Transparent"
+                                             HeightRequest="156"
+                                             WidthRequest="156"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Opacity="{Binding BeerImageOpacity}"
+                                             Scale="{Binding BeerImageScale}"
+                                             Command="{Binding AddBeerCommand}"
+                                             IsEnabled="{Binding IsAddBeerEnabled}" />
+                            </Border>
 
                             <Label Text="Bêbado!"
+                                   FontSize="40"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center"
-                                   FontSize="60"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource Ink}" />
-                        </Border>
+                                   HorizontalTextAlignment="Center"
+                                   Opacity="{Binding BurpBubbleOpacity}"
+                                   Scale="{Binding BurpBubbleScale}"
+                                   InputTransparent="True"
+                                   ZIndex="3" />
+                        </Grid>
 
-                        <Border HeightRequest="240"
-                                WidthRequest="240"
-                                HorizontalOptions="Center"
-                                VerticalOptions="Center"
-                                Stroke="{StaticResource Accent}"
-                                StrokeThickness="6"
-                                StrokeShape="RoundRectangle 170"
-                                BackgroundColor="{StaticResource Gray500}"
-                                Padding="34"
-                                Opacity="{Binding BeerButtonOpacity}"
-                                Scale="{Binding BeerButtonScale}"
-                                SemanticProperties.Description="Apontar cerveja">
+                        <VerticalStackLayout Spacing="8"
+                                             HorizontalOptions="Center">
+                            <Label Text="Últimas 24 horas"
+                                   FontSize="13"
+                                   TextColor="{StaticResource Muted}"
+                                   HorizontalTextAlignment="Center" />
 
-                            <ImageButton Source="beer_glass.png"
-                                         Aspect="AspectFit"
-                                         HeightRequest="250"
-                                         HorizontalOptions="Center"
-                                         VerticalOptions="Center"
-                                         Opacity="{Binding BeerImageOpacity}"
-                                         Scale="{Binding BeerImageScale}" 
-                                         Command="{Binding AddBeerCommand}"
-                                         IsEnabled="{Binding IsNotBusy}"/>
-                        </Border>
-                       
-                    </StackLayout>
-                </Border>
+                            <Grid HeightRequest="124"
+                                  WidthRequest="170">
+                                <Border Stroke="{StaticResource Line}"
+                                        BackgroundColor="#FFFFFF"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="14">
+                                    <VerticalStackLayout Spacing="0"
+                                                         HorizontalOptions="Center"
+                                                         VerticalOptions="Center">
+                                        <Label Text="{Binding Last24HoursTotalText}"
+                                               WidthRequest="100"
+                                               FontSize="46"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Ink}"
+                                               HorizontalTextAlignment="Center"
+                                               Scale="{Binding TotalCounterScale}" />
+                                    </VerticalStackLayout>
+                                </Border>
 
-                <Label Text="{Binding StatusMessage}"
-                       IsVisible="{Binding HasStatusMessage}"
-                       TextColor="{StaticResource Danger}"
-                       LineBreakMode="WordWrap" />
-            </VerticalStackLayout>
-        </ScrollView>
+                                <Label Text="+1"
+                                       FontSize="30"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Accent}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Start"
+                                       Opacity="{Binding PlusOneOpacity}"
+                                       Scale="{Binding PlusOneScale}"
+                                       TranslationY="{Binding PlusOneTranslationY}"
+                                       InputTransparent="True"
+                                       ZIndex="4" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Image Source="beer_glass.png"
+                           Aspect="AspectFit"
+                           HeightRequest="156"
+                           WidthRequest="156"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Start"
+                           Margin="0,47,0,0"
+                           Opacity="{Binding FlyingBeerOpacity}"
+                           Scale="{Binding FlyingBeerScale}"
+                           Rotation="{Binding FlyingBeerRotation}"
+                           TranslationX="{Binding FlyingBeerTranslationX}"
+                           TranslationY="{Binding FlyingBeerTranslationY}"
+                           InputTransparent="True"
+                           ZIndex="0" />
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding StatusMessage}"
+                   IsVisible="{Binding HasStatusMessage}"
+                   TextColor="{StaticResource Danger}"
+                   LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </ScrollView>
 </controls:BaseRefreshPage>
