@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# docker
+docker-compose.yml
+
 # dotenv files
 .env
 
@@ -34,8 +37,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-
-docker-compose.yml
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
