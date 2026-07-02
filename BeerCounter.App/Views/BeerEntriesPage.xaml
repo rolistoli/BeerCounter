@@ -33,21 +33,9 @@
                                 BackgroundColor="#F5B942"
                                 Opacity="{Binding BellyPulseOpacity}"
                                 Scale="{Binding BellyPulseScale}"
+                                InputTransparent="True"
                                 StrokeShape="RoundRectangle 75"
                                 ZIndex="1" />
-
-                        <Image Source="drinker.png"
-                               Aspect="AspectFit"
-                               HeightRequest="300"
-                               WidthRequest="300"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center"
-                               Opacity="{Binding DrinkerOpacity}"
-                               Scale="{Binding DrinkerScale}"
-                               Rotation="{Binding DrinkerRotation}"
-                               TranslationX="{Binding DrinkerTranslationX}"
-                               TranslationY="{Binding DrinkerTranslationY}"
-                               ZIndex="4" />
 
                         <Border WidthRequest="106"
                                 HeightRequest="62"
@@ -61,6 +49,7 @@
                                 StrokeShape="RoundRectangle 31"
                                 Opacity="{Binding BurpBubbleOpacity}"
                                 Scale="{Binding BurpBubbleScale}"
+                                InputTransparent="True"
                                 ZIndex="7">
                             <Label Text="BURP!"
                                    HorizontalOptions="Center"
@@ -82,11 +71,8 @@
                                 ZIndex="3"
                                 Opacity="{Binding BeerButtonOpacity}"
                                 Scale="{Binding BeerButtonScale}"
-                                InputTransparent="{Binding IsBusy}"
+                                InputTransparent="True"
                                 SemanticProperties.Description="Apontar cerveja">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding AddBeerCommand}" />
-                            </Border.GestureRecognizers>
                             <Image Source="beer_glass.png"
                                    Aspect="AspectFit"
                                    HeightRequest="250"
@@ -106,7 +92,23 @@
                                Rotation="{Binding FlyingBeerRotation}"
                                TranslationX="{Binding FlyingBeerTranslationX}"
                                TranslationY="{Binding FlyingBeerTranslationY}"
+                               InputTransparent="True"
                                ZIndex="6" />
+
+                        <Button HeightRequest="340"
+                                WidthRequest="340"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                BackgroundColor="#01000000"
+                                BorderColor="Transparent"
+                                BorderWidth="0"
+                                CornerRadius="170"
+                                Command="{Binding AddBeerCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                Padding="0"
+                                Text=""
+                                ZIndex="9"
+                                SemanticProperties.Description="Apontar cerveja" />
                     </Grid>
                 </Border>
 

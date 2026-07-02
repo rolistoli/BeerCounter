@@ -40,21 +40,6 @@ public partial class BeerEntriesViewModel : BaseViewModel
     public partial double FlyingBeerTranslationY { get; set; }
 
     [ObservableProperty]
-    public partial double DrinkerOpacity { get; set; }
-
-    [ObservableProperty]
-    public partial double DrinkerScale { get; set; }
-
-    [ObservableProperty]
-    public partial double DrinkerRotation { get; set; }
-
-    [ObservableProperty]
-    public partial double DrinkerTranslationX { get; set; }
-
-    [ObservableProperty]
-    public partial double DrinkerTranslationY { get; set; }
-
-    [ObservableProperty]
     public partial double BellyPulseOpacity { get; set; }
 
     [ObservableProperty]
@@ -99,14 +84,15 @@ public partial class BeerEntriesViewModel : BaseViewModel
 
         try
         {
-            await AnimateDrinkAsync();
-
             var result = await _apiClient.CreateBeerEntryAsync(1);
 
             if (!result.IsSuccess)
             {
                 await HandleFailureAsync(result.StatusCode, result.ErrorMessage);
+                return;
             }
+
+            await AnimateDrinkAsync();
         }
         catch (Exception ex)
         {
@@ -148,11 +134,6 @@ public partial class BeerEntriesViewModel : BaseViewModel
             TweenAsync(BeerButtonScale, 1.06, 130, value => BeerButtonScale = value, CubicOut),
             TweenAsync(BeerImageScale, 1.08, 130, value => BeerImageScale = value, CubicOut));
 
-        await Task.WhenAll(
-            TweenAsync(DrinkerOpacity, 1, 180, value => DrinkerOpacity = value, CubicOut),
-            TweenAsync(DrinkerScale, 1, 280, value => DrinkerScale = value, SpringOut),
-            TweenAsync(DrinkerTranslationX, 78, 280, value => DrinkerTranslationX = value, CubicOut));
-
         FlyingBeerOpacity = 1;
         BeerImageOpacity = 0;
 
@@ -163,48 +144,40 @@ public partial class BeerEntriesViewModel : BaseViewModel
 
         await Task.WhenAll(
             TweenAsync(FlyingBeerTranslationX, 86, 420, value => FlyingBeerTranslationX = value, CubicInOut),
-            TweenAsync(FlyingBeerTranslationY, -126, 420, value => FlyingBeerTranslationY = value, CubicInOut),
+            TweenAsync(FlyingBeerTranslationY, -106, 420, value => FlyingBeerTranslationY = value, CubicInOut),
             TweenAsync(FlyingBeerScale, 0.55, 420, value => FlyingBeerScale = value, CubicInOut),
-            TweenAsync(FlyingBeerRotation, 24, 420, value => FlyingBeerRotation = value, CubicInOut),
-            TweenAsync(DrinkerRotation, -4, 360, value => DrinkerRotation = value, CubicInOut));
+            TweenAsync(FlyingBeerRotation, 24, 420, value => FlyingBeerRotation = value, CubicInOut));
 
         await Task.WhenAll(
-            TweenAsync(FlyingBeerTranslationX, 118, 220, value => FlyingBeerTranslationX = value, CubicIn),
-            TweenAsync(FlyingBeerTranslationY, -144, 220, value => FlyingBeerTranslationY = value, CubicIn),
+            TweenAsync(FlyingBeerTranslationX, 116, 220, value => FlyingBeerTranslationX = value, CubicIn),
+            TweenAsync(FlyingBeerTranslationY, -128, 220, value => FlyingBeerTranslationY = value, CubicIn),
             TweenAsync(FlyingBeerScale, 0.08, 220, value => FlyingBeerScale = value, CubicIn),
-            TweenAsync(FlyingBeerOpacity, 0, 160, value => FlyingBeerOpacity = value, CubicIn),
-            TweenAsync(DrinkerScale, 1.08, 220, value => DrinkerScale = value, CubicOut));
+            TweenAsync(FlyingBeerOpacity, 0, 160, value => FlyingBeerOpacity = value, CubicIn));
 
         await Task.WhenAll(
             TweenAsync(BellyPulseOpacity, 0.28, 90, value => BellyPulseOpacity = value, CubicOut),
-            TweenAsync(BellyPulseScale, 1.18, 190, value => BellyPulseScale = value, CubicOut),
-            TweenAsync(DrinkerTranslationY, -6, 180, value => DrinkerTranslationY = value, CubicOut));
+            TweenAsync(BellyPulseScale, 1.18, 190, value => BellyPulseScale = value, CubicOut));
 
         await Task.WhenAll(
             TweenAsync(BellyPulseOpacity, 0, 190, value => BellyPulseOpacity = value, CubicIn),
-            TweenAsync(BellyPulseScale, 1.45, 190, value => BellyPulseScale = value, CubicIn),
-            TweenAsync(DrinkerScale, 1.02, 190, value => DrinkerScale = value, BounceOut));
+            TweenAsync(BellyPulseScale, 1.45, 190, value => BellyPulseScale = value, CubicIn));
 
         await Task.WhenAll(
             TweenAsync(BurpBubbleOpacity, 1, 120, value => BurpBubbleOpacity = value, CubicOut),
             TweenAsync(BurpBubbleScale, 1, 220, value => BurpBubbleScale = value, SpringOut),
-            TweenAsync(BurpBubbleTranslationX, 136, 220, value => BurpBubbleTranslationX = value, CubicOut),
-            TweenAsync(BurpBubbleTranslationY, -166, 220, value => BurpBubbleTranslationY = value, CubicOut),
-            TweenAsync(DrinkerRotation, 5, 160, value => DrinkerRotation = value, CubicOut));
+            TweenAsync(BurpBubbleTranslationX, 118, 220, value => BurpBubbleTranslationX = value, CubicOut),
+            TweenAsync(BurpBubbleTranslationY, -156, 220, value => BurpBubbleTranslationY = value, CubicOut));
 
         await Task.WhenAll(
-            TweenAsync(BurpBubbleTranslationX, 148, 420, value => BurpBubbleTranslationX = value, CubicOut),
-            TweenAsync(BurpBubbleTranslationY, -194, 420, value => BurpBubbleTranslationY = value, CubicOut),
+            TweenAsync(BurpBubbleTranslationX, 128, 420, value => BurpBubbleTranslationX = value, CubicOut),
+            TweenAsync(BurpBubbleTranslationY, -188, 420, value => BurpBubbleTranslationY = value, CubicOut),
             TweenAsync(BurpBubbleOpacity, 0, 420, value => BurpBubbleOpacity = value, CubicIn),
             TweenAsync(BeerButtonScale, 1.04, 220, value => BeerButtonScale = value, CubicOut));
 
         await Task.WhenAll(
             TweenAsync(BeerButtonScale, 1, 260, value => BeerButtonScale = value, BounceOut),
             TweenAsync(BeerImageOpacity, 1, 180, value => BeerImageOpacity = value, CubicOut),
-            TweenAsync(BeerImageScale, 1, 180, value => BeerImageScale = value, CubicOut),
-            TweenAsync(DrinkerOpacity, 0, 240, value => DrinkerOpacity = value, CubicIn),
-            TweenAsync(DrinkerTranslationX, 112, 240, value => DrinkerTranslationX = value, CubicIn),
-            TweenAsync(DrinkerTranslationY, -18, 240, value => DrinkerTranslationY = value, CubicIn));
+            TweenAsync(BeerImageScale, 1, 180, value => BeerImageScale = value, CubicOut));
     }
 
     private void ResetAnimationState()
@@ -218,11 +191,6 @@ public partial class BeerEntriesViewModel : BaseViewModel
         FlyingBeerRotation = 0;
         FlyingBeerTranslationX = 0;
         FlyingBeerTranslationY = 0;
-        DrinkerOpacity = 0;
-        DrinkerScale = 0.66;
-        DrinkerRotation = 0;
-        DrinkerTranslationX = 112;
-        DrinkerTranslationY = -18;
         BellyPulseOpacity = 0;
         BellyPulseScale = 0.5;
         BurpBubbleOpacity = 0;

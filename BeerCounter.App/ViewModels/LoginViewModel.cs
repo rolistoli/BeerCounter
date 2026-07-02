@@ -17,6 +17,9 @@ public partial class LoginViewModel : BaseViewModel
     [ObservableProperty]
     public partial string? Password { get; set; }
 
+    [ObservableProperty]
+    public partial string ApiBaseUrl { get; set; }
+
     public LoginViewModel(
         BeerCounterApiClient apiClient,
         AppSession session,
@@ -25,6 +28,7 @@ public partial class LoginViewModel : BaseViewModel
         _apiClient = apiClient;
         _session = session;
         _navigator = navigator;
+        ApiBaseUrl = ApiDefaults.BaseUrl;
     }
 
     [RelayCommand]
@@ -39,6 +43,7 @@ public partial class LoginViewModel : BaseViewModel
 
         await _session.LoadAsync();
         Username = _session.Username;
+        ApiBaseUrl = _session.BaseUrl;
     }
 
     [RelayCommand]
@@ -57,7 +62,7 @@ public partial class LoginViewModel : BaseViewModel
             var result = await _apiClient.LoginAsync(
                 Username!.Trim(),
                 Password!,
-                _session.BaseUrl);
+                AppSession.NormalizeBaseUrl(ApiBaseUrl));
 
             if (!result.IsSuccess || result.Value is null)
             {
@@ -93,8 +98,9 @@ public partial class LoginViewModel : BaseViewModel
         {
             var username = Username!.Trim();
             var password = Password!;
+            var apiBaseUrl = AppSession.NormalizeBaseUrl(ApiBaseUrl);
 
-            var registerResult = await _apiClient.RegisterAsync(username, password, _session.BaseUrl);
+            var registerResult = await _apiClient.RegisterAsync(username, password, apiBaseUrl);
 
             if (!registerResult.IsSuccess)
             {

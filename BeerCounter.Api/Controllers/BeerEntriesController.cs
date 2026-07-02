@@ -1,3 +1,5 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using BeerCounter.Api.Extensions;
 using BeerCounter.Application.BeerEntries;
 using BeerCounter.Contracts.BeerEntries;
@@ -39,7 +41,7 @@ public sealed class BeerEntriesController : ControllerBase
     {
         var result = await _beerEntryService.CreateAsync(
             request,
-            User.Identity?.Name,
+            GetAuthenticatedUsername(),
             cancellationToken);
 
         return result.ToActionResult(
@@ -55,9 +57,16 @@ public sealed class BeerEntriesController : ControllerBase
     {
         var result = await _beerEntryService.DeleteAsync(
             id,
-            User.Identity?.Name,
+            GetAuthenticatedUsername(),
             cancellationToken);
 
         return result.ToActionResult(this, NoContent);
+    }
+
+    private string? GetAuthenticatedUsername()
+    {
+        return User.Identity?.Name
+            ?? User.FindFirstValue(ClaimTypes.Name)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
     }
 }

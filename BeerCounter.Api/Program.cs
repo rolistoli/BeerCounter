@@ -13,4 +13,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await app.EnsureDatabaseCreatedAsync();
+
 app.Run();

@@ -1,9 +1,9 @@
-﻿namespace BeerCounter.App;
+namespace BeerCounter.App;
 
-public partial class AppShell : Shell
+public partial class AppShell : TabbedPage
 {
-	public AppShell()
-	{
-		InitializeComponent();
-	}
+    public AppShell()
+    {
+        InitializeComponent();
+    }
 }

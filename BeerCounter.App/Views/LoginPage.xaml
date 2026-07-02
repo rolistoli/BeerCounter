@@ -46,6 +46,15 @@
                            ReturnType="Done"
                            ReturnCommand="{Binding LoginCommand}" />
 
+                    <Label Text="API"
+                           FontSize="12"
+                           TextColor="{StaticResource Muted}" />
+                    <Entry Text="{Binding ApiBaseUrl, Mode=TwoWay}"
+                           Placeholder="http://ip-do-servidor:5066"
+                           Keyboard="Url"
+                           ReturnType="Done"
+                           ReturnCommand="{Binding LoginCommand}" />
+
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
                         <Button Text="Entrar"
                                 Command="{Binding LoginCommand}"
