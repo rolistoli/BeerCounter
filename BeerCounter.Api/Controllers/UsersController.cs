@@ -1,5 +1,4 @@
 using BeerCounter.Application.Users;
-using BeerCounter.Contracts.Users;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BeerCounter.Api.Controllers;
@@ -16,7 +15,6 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<UserResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var users = await _userService.GetAllAsync(cancellationToken);

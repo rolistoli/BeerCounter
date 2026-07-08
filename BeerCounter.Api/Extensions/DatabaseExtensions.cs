@@ -1,5 +1,4 @@
-using BeerCounter.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
+using BeerCounter.Infrastructure;
 
 namespace BeerCounter.Api.Extensions;
 

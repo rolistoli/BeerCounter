@@ -2,131 +2,176 @@
 <controls:BaseRefreshPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                           xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                           xmlns:controls="clr-namespace:BeerCounter.App.Controls"
+                          xmlns:models="clr-namespace:BeerCounter.App.Models"
                           xmlns:viewModels="clr-namespace:BeerCounter.App.ViewModels"
                           x:Class="BeerCounter.App.Views.BeerEntriesPage"
                           x:DataType="viewModels:BeerEntriesViewModel">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="18">
-            <VerticalStackLayout Spacing="2">
-                <Label Text="Registar cerveja"
-                       FontSize="28"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource Ink}" />
-            </VerticalStackLayout>
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,*,Auto"
+          RowSpacing="12">
+        <VerticalStackLayout Spacing="2">
+            <Label Text="Registar cerveja"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource Ink}" />
+        </VerticalStackLayout>
 
-            <Border Stroke="{StaticResource Line}"
-                    BackgroundColor="{StaticResource Surface}"
-                    StrokeShape="RoundRectangle 8"
-                    Padding="10">
-                <Grid HeightRequest="430"
-                      WidthRequest="260"
-                      HorizontalOptions="Center">
-                    <VerticalStackLayout Spacing="18"
+        <Border Grid.Row="1"
+                Stroke="{StaticResource Line}"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeShape="RoundRectangle 8"
+                Padding="10">
+            <Grid HeightRequest="350"
+                  WidthRequest="260"
+                  HorizontalOptions="Center">
+                <VerticalStackLayout Spacing="12"
+                                     HorizontalOptions="Center">
+                    <Grid HeightRequest="220"
+                          WidthRequest="260"
+                          HorizontalOptions="Center">
+                        <Border HeightRequest="210"
+                                WidthRequest="210"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Stroke="{StaticResource Accent}"
+                                StrokeThickness="6"
+                                StrokeShape="RoundRectangle 105"
+                                BackgroundColor="#FFF4D4"
+                                Padding="28"
+                                Opacity="{Binding BeerButtonOpacity}"
+                                Scale="{Binding BeerButtonScale}"
+                                SemanticProperties.Description="Apontar cerveja">
+                            <ImageButton Source="beer_glass.png"
+                                         Aspect="AspectFit"
+                                         BackgroundColor="Transparent"
+                                         HeightRequest="138"
+                                         WidthRequest="138"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Opacity="{Binding BeerImageOpacity}"
+                                         Scale="{Binding BeerImageScale}"
+                                         Command="{Binding AddBeerCommand}"
+                                         IsEnabled="{Binding IsAddBeerEnabled}" />
+                        </Border>
+
+                        <Label Text="Bebado!"
+                               FontSize="40"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Ink}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Opacity="{Binding BurpBubbleOpacity}"
+                               Scale="{Binding BurpBubbleScale}"
+                               InputTransparent="True"
+                               ZIndex="3" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="8"
                                          HorizontalOptions="Center">
-                        <Grid HeightRequest="250"
-                              WidthRequest="260"
-                              HorizontalOptions="Center">
-                            <Border HeightRequest="240"
-                                    WidthRequest="240"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center"
-                                    Stroke="{StaticResource Accent}"
-                                    StrokeThickness="6"
-                                    StrokeShape="RoundRectangle 120"
-                                    BackgroundColor="#FFF4D4"
-                                    Padding="34"
-                                    Opacity="{Binding BeerButtonOpacity}"
-                                    Scale="{Binding BeerButtonScale}"
-                                    SemanticProperties.Description="Apontar cerveja">
-                                <ImageButton Source="beer_glass.png"
-                                             Aspect="AspectFit"
-                                             BackgroundColor="Transparent"
-                                             HeightRequest="156"
-                                             WidthRequest="156"
-                                             HorizontalOptions="Center"
-                                             VerticalOptions="Center"
-                                             Opacity="{Binding BeerImageOpacity}"
-                                             Scale="{Binding BeerImageScale}"
-                                             Command="{Binding AddBeerCommand}"
-                                             IsEnabled="{Binding IsAddBeerEnabled}" />
+                        <Label Text="Últimas 24 horas"
+                               FontSize="13"
+                               TextColor="{StaticResource Muted}"
+                               HorizontalTextAlignment="Center" />
+
+                        <Grid HeightRequest="90"
+                              WidthRequest="170">
+                            <Border Stroke="{StaticResource Line}"
+                                    BackgroundColor="#FFFFFF"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="14">
+                                <Label Text="{Binding Last24HoursTotalText}"
+                                       WidthRequest="120"
+                                       FontSize="46"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Ink}"
+                                       HorizontalTextAlignment="Center"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       Scale="{Binding TotalCounterScale}" />
                             </Border>
 
-                            <Label Text="Bêbado!"
-                                   FontSize="40"
+                            <Label Text="+1"
+                                   FontSize="30"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource Ink}"
+                                   TextColor="{StaticResource Accent}"
                                    HorizontalOptions="Center"
-                                   VerticalOptions="Center"
-                                   HorizontalTextAlignment="Center"
-                                   Opacity="{Binding BurpBubbleOpacity}"
-                                   Scale="{Binding BurpBubbleScale}"
+                                   VerticalOptions="Start"
+                                   Opacity="{Binding PlusOneOpacity}"
+                                   Scale="{Binding PlusOneScale}"
+                                   TranslationY="{Binding PlusOneTranslationY}"
                                    InputTransparent="True"
-                                   ZIndex="3" />
+                                   ZIndex="4" />
                         </Grid>
-
-                        <VerticalStackLayout Spacing="8"
-                                             HorizontalOptions="Center">
-                            <Label Text="Últimas 24 horas"
-                                   FontSize="13"
-                                   TextColor="{StaticResource Muted}"
-                                   HorizontalTextAlignment="Center" />
-
-                            <Grid HeightRequest="124"
-                                  WidthRequest="170">
-                                <Border Stroke="{StaticResource Line}"
-                                        BackgroundColor="#FFFFFF"
-                                        StrokeShape="RoundRectangle 8"
-                                        Padding="14">
-                                    <VerticalStackLayout Spacing="0"
-                                                         HorizontalOptions="Center"
-                                                         VerticalOptions="Center">
-                                        <Label Text="{Binding Last24HoursTotalText}"
-                                               WidthRequest="100"
-                                               FontSize="46"
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Ink}"
-                                               HorizontalTextAlignment="Center"
-                                               Scale="{Binding TotalCounterScale}" />
-                                    </VerticalStackLayout>
-                                </Border>
-
-                                <Label Text="+1"
-                                       FontSize="30"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource Accent}"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Start"
-                                       Opacity="{Binding PlusOneOpacity}"
-                                       Scale="{Binding PlusOneScale}"
-                                       TranslationY="{Binding PlusOneTranslationY}"
-                                       InputTransparent="True"
-                                       ZIndex="4" />
-                            </Grid>
-                        </VerticalStackLayout>
                     </VerticalStackLayout>
+                </VerticalStackLayout>
 
-                    <Image Source="beer_glass.png"
-                           Aspect="AspectFit"
-                           HeightRequest="156"
-                           WidthRequest="156"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Start"
-                           Margin="0,47,0,0"
-                           Opacity="{Binding FlyingBeerOpacity}"
-                           Scale="{Binding FlyingBeerScale}"
-                           Rotation="{Binding FlyingBeerRotation}"
-                           TranslationX="{Binding FlyingBeerTranslationX}"
-                           TranslationY="{Binding FlyingBeerTranslationY}"
-                           InputTransparent="True"
-                           ZIndex="0" />
-                </Grid>
-            </Border>
+                <Image Source="beer_glass.png"
+                       Aspect="AspectFit"
+                       HeightRequest="138"
+                       WidthRequest="138"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Start"
+                       Margin="0,41,0,0"
+                       Opacity="{Binding FlyingBeerOpacity}"
+                       Scale="{Binding FlyingBeerScale}"
+                       Rotation="{Binding FlyingBeerRotation}"
+                       TranslationX="{Binding FlyingBeerTranslationX}"
+                       TranslationY="{Binding FlyingBeerTranslationY}"
+                       InputTransparent="True"
+                       ZIndex="0" />
+            </Grid>
+        </Border>
 
-            <Label Text="{Binding StatusMessage}"
-                   IsVisible="{Binding HasStatusMessage}"
-                   TextColor="{StaticResource Danger}"
-                   LineBreakMode="WordWrap" />
-        </VerticalStackLayout>
-    </ScrollView>
+        <Border Grid.Row="2"
+                Stroke="{StaticResource Line}"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeShape="RoundRectangle 8"
+                Padding="14">
+            <Grid RowDefinitions="Auto,Auto,*"
+                  RowSpacing="8">
+                <Label Text="Os teus registos recentes"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Ink}" />
+                <Label Grid.Row="1"
+                       Text="Ainda nao tens registos."
+                       TextColor="{StaticResource Muted}"
+                       IsVisible="{Binding IsEntriesEmpty}" />
+                <CollectionView Grid.Row="2"
+                                ItemsSource="{Binding Entries}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:BeerEntryListItem">
+                            <Grid Padding="0,8"
+                                  ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding QuantityText}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Ink}" />
+                                <Label Grid.Row="1"
+                                       Text="{Binding CreatedAtText}"
+                                       TextColor="{StaticResource Muted}" />
+                                <Button Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        Text="Remover"
+                                        BackgroundColor="{StaticResource Danger}"
+                                        Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type viewModels:BeerEntriesViewModel}}}"
+                                        CommandParameter="{Binding Id}"
+                                        IsEnabled="{Binding IsAddBeerEnabled, Source={RelativeSource AncestorType={x:Type viewModels:BeerEntriesViewModel}}}"
+                                        VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Border>
+
+        <Label Grid.Row="3"
+               Text="{Binding StatusMessage}"
+               IsVisible="{Binding HasStatusMessage}"
+               TextColor="{StaticResource Danger}"
+               LineBreakMode="WordWrap" />
+    </Grid>
 </controls:BaseRefreshPage>

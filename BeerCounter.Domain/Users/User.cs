@@ -2,10 +2,6 @@ namespace BeerCounter.Domain.Users;
 
 public sealed class User
 {
-    private User()
-    {
-    }
-
     public User(string username, string passwordHash)
     {
         Username = username;

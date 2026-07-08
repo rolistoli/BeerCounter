@@ -11,19 +11,16 @@ public sealed class AuthService : IAuthService
 {
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenGenerator _tokenGenerator;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly IUserRepository _users;
 
     public AuthService(
         IUserRepository users,
         IPasswordHasher passwordHasher,
-        ITokenGenerator tokenGenerator,
-        IUnitOfWork unitOfWork)
+        ITokenGenerator tokenGenerator)
     {
         _users = users;
         _passwordHasher = passwordHasher;
         _tokenGenerator = tokenGenerator;
-        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<UserResponse>> RegisterAsync(
@@ -40,32 +37,27 @@ public sealed class AuthService : IAuthService
 
         if (username.Length > 10)
         {
-            return Result<UserResponse>.Failure(
-                ApplicationErrors.Validation("Users.UsernameTooLong", "Username must have at most 10 characters."));
+            return Result<UserResponse>.Failure(ApplicationErrors.Validation("Users.UsernameTooLong", "Username must have at most 10 characters."));
         }
 
         if (string.IsNullOrWhiteSpace(request.Password))
         {
-            return Result<UserResponse>.Failure(
-                ApplicationErrors.Validation("Users.PasswordRequired", "Password is required."));
+            return Result<UserResponse>.Failure(ApplicationErrors.Validation("Users.PasswordRequired", "Password is required."));
         }
 
         if (request.Password.Length < 6)
         {
-            return Result<UserResponse>.Failure(
-                ApplicationErrors.Validation("Users.PasswordTooShort", "Password must have at least 6 characters."));
+            return Result<UserResponse>.Failure(ApplicationErrors.Validation("Users.PasswordTooShort", "Password must have at least 6 characters."));
         }
 
         if (await _users.ExistsAsync(username, cancellationToken))
         {
-            return Result<UserResponse>.Failure(
-                ApplicationErrors.Conflict("Users.UsernameAlreadyExists", "Username already exists."));
+            return Result<UserResponse>.Failure(ApplicationErrors.Conflict("Users.UsernameAlreadyExists", "Username already exists."));
         }
 
         var user = new User(username, _passwordHasher.Hash(request.Password));
 
-        _users.Add(user);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _users.AddAsync(user, cancellationToken);
 
         return Result<UserResponse>.Success(new UserResponse
         {

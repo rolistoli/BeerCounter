@@ -1,5 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Net;
+using BeerCounter.App.Models;
 using BeerCounter.App.Services;
+using BeerCounter.App.Utilities;
 using BeerCounter.Contracts.BeerEntries;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -77,7 +80,12 @@ public partial class BeerEntriesViewModel : BaseViewModel
     [ObservableProperty]
     public partial bool IsAddBeerEnabled { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsEntriesEmpty { get; set; }
+
     public string Last24HoursTotalText => Last24HoursTotal.ToString();
+
+    public ObservableCollection<BeerEntryListItem> Entries { get; } = [];
 
     public BeerEntriesViewModel(
         BeerCounterApiClient apiClient,
@@ -90,13 +98,14 @@ public partial class BeerEntriesViewModel : BaseViewModel
         _navigator = navigator;
         _dialogs = dialogs;
         IsAddBeerEnabled = true;
+        IsEntriesEmpty = true;
         ResetAnimationState();
     }
 
     [RelayCommand]
     private async Task AppearingAsync()
     {
-        await LoadLast24HoursTotalAsync();
+        await LoadBeerEntriesAsync();
     }
 
     [RelayCommand]
@@ -121,7 +130,7 @@ public partial class BeerEntriesViewModel : BaseViewModel
                 return;
             }
 
-            await AnimateBeerAddedAsync(result.Value.Quantity);
+            await AnimateBeerAddedAsync(result.Value);
         }
         catch (Exception ex)
         {
@@ -138,15 +147,73 @@ public partial class BeerEntriesViewModel : BaseViewModel
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        await LoadLast24HoursTotalAsync();
+        await LoadBeerEntriesAsync();
     }
 
-    private async Task LoadLast24HoursTotalAsync()
+    [RelayCommand]
+    private async Task DeleteAsync(int id)
     {
         if (!IsAddBeerEnabled)
         {
+            return;
+        }
+
+        var confirmed = await _dialogs.ConfirmAsync(
+            "Remover registo",
+            "Queres remover este registo?",
+            "Remover",
+            "Cancelar");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        IsAddBeerEnabled = false;
+        IsRefreshing = true;
+        ClearStatus();
+
+        try
+        {
+            var result = await _apiClient.DeleteBeerEntryAsync(id);
+
+            if (!result.IsSuccess)
+            {
+                await HandleFailureAsync(result.StatusCode, result.ErrorMessage);
+                return;
+            }
+
+            await LoadBeerEntriesAsync(force: true);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Nao foi possivel remover o registo. {ex.Message}");
+        }
+        finally
+        {
+            IsRefreshing = false;
+            IsAddBeerEnabled = true;
+        }
+    }
+
+    private Task LoadBeerEntriesAsync()
+    {
+        return LoadBeerEntriesAsync(force: false);
+    }
+
+    private async Task LoadBeerEntriesAsync(bool force)
+    {
+        if (!force && !IsAddBeerEnabled)
+        {
             IsRefreshing = false;
             return;
+        }
+
+        var ownsAddBeerEnabled = IsAddBeerEnabled;
+
+        if (ownsAddBeerEnabled)
+        {
+            IsAddBeerEnabled = false;
         }
 
         IsRefreshing = true;
@@ -162,27 +229,46 @@ public partial class BeerEntriesViewModel : BaseViewModel
                 return;
             }
 
-            BindLast24HoursTotal(result.Value);
+            BindBeerEntries(result.Value);
         }
         catch (Exception ex)
         {
-            ShowError($"Nao foi possivel carregar o total das ultimas 24 horas. {ex.Message}");
+            ShowError($"Nao foi possivel carregar os registos. {ex.Message}");
         }
         finally
         {
             IsRefreshing = false;
+
+            if (ownsAddBeerEnabled)
+            {
+                IsAddBeerEnabled = true;
+            }
         }
     }
 
-    private void BindLast24HoursTotal(IReadOnlyList<BeerEntryResponse> entries)
+    private void BindBeerEntries(IReadOnlyList<BeerEntryResponse> entries)
     {
         var since = DateTime.Now.AddHours(-24);
+        var myEntries = entries
+            .Where(entry => string.Equals(entry.Username, _session.Username, StringComparison.OrdinalIgnoreCase))
+            .ToList();
 
-        Last24HoursTotal = entries
-            .Where(entry =>
-                string.Equals(entry.Username, _session.Username, StringComparison.OrdinalIgnoreCase) &&
-                entry.CreatedAt.ToLocalTime() >= since)
+        Last24HoursTotal = myEntries
+            .Where(entry => entry.CreatedAt.ToLocalTime() >= since)
             .Sum(entry => entry.Quantity);
+
+        var recentEntries = myEntries
+            .OrderByDescending(entry => entry.CreatedAt)
+            .Take(5);
+
+        Entries.Clear();
+
+        foreach (var recentEntry in recentEntries)
+        {
+            Entries.Add(CreateListItem(recentEntry));
+        }
+
+        IsEntriesEmpty = Entries.Count == 0;
     }
 
     private async Task HandleFailureAsync(HttpStatusCode statusCode, string? message)
@@ -198,7 +284,7 @@ public partial class BeerEntriesViewModel : BaseViewModel
         ShowError(message ?? "Nao foi possivel contactar a API.");
     }
 
-    private async Task AnimateBeerAddedAsync(int quantity)
+    private async Task AnimateBeerAddedAsync(BeerEntryResponse entry)
     {
         ResetAnimationState();
         BeerButtonOpacity = 1;
@@ -217,13 +303,14 @@ public partial class BeerEntriesViewModel : BaseViewModel
         BurpBubbleScale = 0.9;
 
         await Task.WhenAll(
-            TweenAsync(FlyingBeerTranslationY, 236, 520, value => FlyingBeerTranslationY = value, CubicInOut),
+            TweenAsync(FlyingBeerTranslationY, 194, 520, value => FlyingBeerTranslationY = value, CubicInOut),
             TweenAsync(FlyingBeerScale, 0.42, 520, value => FlyingBeerScale = value, CubicInOut),
             TweenAsync(FlyingBeerRotation, 16, 520, value => FlyingBeerRotation = value, CubicInOut),
             TweenAsync(BeerButtonScale, 0.98, 520, value => BeerButtonScale = value, CubicInOut),
             TweenAsync(BurpBubbleScale, 1, 180, value => BurpBubbleScale = value, SpringOut));
 
-        Last24HoursTotal += quantity;
+        Last24HoursTotal += entry.Quantity;
+        AddRecentEntry(entry);
         PlusOneOpacity = 1;
         PlusOneScale = 0.8;
         PlusOneTranslationY = 16;
@@ -260,6 +347,31 @@ public partial class BeerEntriesViewModel : BaseViewModel
             TweenAsync(PlusOneTranslationY, -30, 560, value => PlusOneTranslationY = value, CubicOut),
             TweenAsync(PlusOneScale, 1.24, 560, value => PlusOneScale = value, CubicOut),
             TweenAsync(PlusOneOpacity, 0, 560, value => PlusOneOpacity = value, CubicIn));
+    }
+
+    private void AddRecentEntry(BeerEntryResponse entry)
+    {
+        Entries.Insert(0, CreateListItem(entry));
+
+        while (Entries.Count > 5)
+        {
+            Entries.RemoveAt(Entries.Count - 1);
+        }
+
+        IsEntriesEmpty = Entries.Count == 0;
+    }
+
+    private static BeerEntryListItem CreateListItem(BeerEntryResponse entry)
+    {
+        var local = entry.CreatedAt.ToLocalTime();
+
+        return new BeerEntryListItem
+        {
+            Id = entry.Id,
+            Quantity = entry.Quantity,
+            QuantityText = BeerText.Format(entry.Quantity),
+            CreatedAtText = $"{local:dd/MM/yyyy HH:mm}"
+        };
     }
 
     private void ResetAnimationState()

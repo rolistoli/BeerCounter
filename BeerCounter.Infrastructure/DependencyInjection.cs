@@ -1,7 +1,6 @@
 using BeerCounter.Application.Abstractions.Data;
 using BeerCounter.Application.Abstractions.Security;
-using BeerCounter.Infrastructure.Persistence;
-using BeerCounter.Infrastructure.Persistence.Repositories;
+using BeerCounter.Infrastructure.Repositories;
 using BeerCounter.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,7 +19,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IBeerEntryRepository, BeerEntryRepository>();
-        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
+        services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 
         return services;

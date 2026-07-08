@@ -1,6 +1,7 @@
 using BeerCounter.Application.Auth;
 using BeerCounter.Application.BeerEntries;
 using BeerCounter.Application.Rankings;
+using BeerCounter.Application.Rooms;
 using BeerCounter.Application.Users;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IBeerEntryService, BeerEntryService>();
         services.AddScoped<IRankingService, RankingService>();
+        services.AddScoped<IRoomService, RoomService>();
 
         return services;
     }

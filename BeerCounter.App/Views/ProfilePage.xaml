@@ -119,46 +119,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Stroke="{StaticResource Line}"
-                        BackgroundColor="{StaticResource Surface}"
-                        StrokeShape="RoundRectangle 8"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Os teus registos recentes"
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Ink}" />
-                        <Label Text="Ainda nao tens registos."
-                               TextColor="{StaticResource Muted}"
-                               IsVisible="{Binding IsEntriesEmpty}" />
-                        <CollectionView ItemsSource="{Binding Entries}"
-                                        SelectionMode="None">
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="models:BeerEntryListItem">
-                                    <Grid Padding="0,10"
-                                          ColumnDefinitions="*,Auto"
-                                          RowDefinitions="Auto,Auto">
-                                        <Label Text="{Binding QuantityText}"
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Ink}" />
-                                        <Label Grid.Row="1"
-                                               Text="{Binding CreatedAtText}"
-                                               TextColor="{StaticResource Muted}" />
-                                        <Button Grid.Column="1"
-                                                Grid.RowSpan="2"
-                                                Text="Remover"
-                                                BackgroundColor="{StaticResource Danger}"
-                                                Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type viewModels:ProfileViewModel}}}"
-                                                CommandParameter="{Binding Id}"
-                                                IsEnabled="{Binding IsNotBusy, Source={RelativeSource AncestorType={x:Type viewModels:ProfileViewModel}}}"
-                                                VerticalOptions="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                        </CollectionView>
-                    </VerticalStackLayout>
-                </Border>
-
                 <Grid>
                     <Button Text="Terminar sessao"
                             BackgroundColor="{StaticResource Danger}"

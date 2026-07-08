@@ -9,55 +9,72 @@ namespace BeerCounter.Application.BeerEntries;
 public sealed class BeerEntryService : IBeerEntryService
 {
     private readonly IBeerEntryRepository _beerEntries;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRoomRepository _rooms;
     private readonly IUserRepository _users;
 
     public BeerEntryService(
         IBeerEntryRepository beerEntries,
-        IUserRepository users,
-        IUnitOfWork unitOfWork)
+        IRoomRepository rooms,
+        IUserRepository users)
     {
         _beerEntries = beerEntries;
+        _rooms = rooms;
         _users = users;
-        _unitOfWork = unitOfWork;
     }
 
     public async Task<IReadOnlyList<BeerEntryResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var entries = await _beerEntries.ListAsync(cancellationToken);
 
-        return entries
-            .Select(ToResponse)
-            .ToList();
+        return entries.Select(ToResponse).ToList();
     }
 
-    public async Task<Result<BeerEntryResponse>> CreateAsync(
+    public async Task<Result<BeerEntryResponse>> CreateAsync(CreateBeerEntryRequest request, string? username, CancellationToken cancellationToken)
+    {
+        var validation = await ValidateCreateAsync(request, username, cancellationToken);
+
+        if (validation is not null)
+        {
+            return Result<BeerEntryResponse>.Failure(validation);
+        }
+
+        var entry = new BeerEntry(username!, request.Quantity);
+
+        await _beerEntries.AddAsync(entry, cancellationToken);
+
+        return Result<BeerEntryResponse>.Success(ToResponse(entry));
+    }
+
+    public async Task<Result<BeerEntryResponse>> CreateInRoomAsync(
+        int roomId,
         CreateBeerEntryRequest request,
         string? username,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(username))
+        var validation = await ValidateCreateAsync(request, username, cancellationToken);
+
+        if (validation is not null)
         {
-            return Result<BeerEntryResponse>.Failure(
-                ApplicationErrors.Unauthorized("Auth.UserMissing", "Authenticated user is missing."));
+            return Result<BeerEntryResponse>.Failure(validation);
         }
 
-        if (request.Quantity <= 0)
+        var room = await _rooms.GetByIdAsync(roomId, cancellationToken);
+
+        if (room is null)
         {
             return Result<BeerEntryResponse>.Failure(
-                ApplicationErrors.Validation("BeerEntries.QuantityPositive", "Quantity must be greater than 0."));
+                ApplicationErrors.NotFound("Rooms.NotFound", "Room not found."));
         }
 
-        if (!await _users.ExistsAsync(username, cancellationToken))
+        if (!await _rooms.IsMemberAsync(roomId, username!, cancellationToken))
         {
             return Result<BeerEntryResponse>.Failure(
-                ApplicationErrors.NotFound("Users.NotFound", "User not found."));
+                ApplicationErrors.Unauthorized("Rooms.NotMember", "User is not a member of this room."));
         }
 
-        var entry = new BeerEntry(username, request.Quantity);
+        var entry = new BeerEntry(username!, request.Quantity, roomId);
 
-        _beerEntries.Add(entry);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _beerEntries.AddAsync(entry, cancellationToken);
 
         return Result<BeerEntryResponse>.Success(ToResponse(entry));
     }
@@ -81,8 +98,7 @@ public sealed class BeerEntryService : IBeerEntryService
                 ApplicationErrors.NotFound("BeerEntries.NotFound", "Beer entry not found."));
         }
 
-        _beerEntries.Remove(entry);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _beerEntries.RemoveAsync(entry, cancellationToken);
 
         return Result.Success();
     }
@@ -93,8 +109,32 @@ public sealed class BeerEntryService : IBeerEntryService
         {
             Id = entry.Id,
             Username = entry.Username,
+            RoomId = entry.RoomId,
             Quantity = entry.Quantity,
             CreatedAt = entry.CreatedAt
         };
+    }
+
+    private async Task<Error?> ValidateCreateAsync(
+        CreateBeerEntryRequest request,
+        string? username,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            return ApplicationErrors.Unauthorized("Auth.UserMissing", "Authenticated user is missing.");
+        }
+
+        if (request.Quantity <= 0)
+        {
+            return ApplicationErrors.Validation("BeerEntries.QuantityPositive", "Quantity must be greater than 0.");
+        }
+
+        if (!await _users.ExistsAsync(username, cancellationToken))
+        {
+            return ApplicationErrors.NotFound("Users.NotFound", "User not found.");
+        }
+
+        return null;
     }
 }

@@ -2,7 +2,7 @@ using BeerCounter.Application.Abstractions.Data;
 using BeerCounter.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
-namespace BeerCounter.Infrastructure.Persistence.Repositories;
+namespace BeerCounter.Infrastructure.Repositories;
 
 public sealed class UserRepository : IUserRepository
 {
@@ -31,8 +31,9 @@ public sealed class UserRepository : IUserRepository
         return _db.Users.AnyAsync(user => user.Username == username, cancellationToken);
     }
 
-    public void Add(User user)
+    public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         _db.Users.Add(user);
+        await _db.SaveChangesAsync(cancellationToken);
     }
 }

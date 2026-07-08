@@ -1,5 +1,4 @@
 using BeerCounter.Application.Rankings;
-using BeerCounter.Contracts.Rankings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BeerCounter.Api.Controllers;
@@ -16,7 +15,7 @@ public sealed class RankingsController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<RankingResponse>), StatusCodes.Status200OK)]
+    [HttpGet("global")]
     public async Task<IActionResult> GetRanking(CancellationToken cancellationToken)
     {
         var ranking = await _rankingService.GetRankingAsync(cancellationToken);

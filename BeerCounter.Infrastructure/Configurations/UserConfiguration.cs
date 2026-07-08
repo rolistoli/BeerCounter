@@ -2,7 +2,7 @@ using BeerCounter.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BeerCounter.Infrastructure.Persistence.Configurations;
+namespace BeerCounter.Infrastructure.Configurations;
 
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {

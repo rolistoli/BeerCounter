@@ -7,7 +7,8 @@ public interface IBeerEntryRepository
 {
     Task<IReadOnlyList<BeerEntry>> ListAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<RankingResponse>> GetRankingAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<RankingResponse>> GetRoomRankingAsync(int roomId, CancellationToken cancellationToken);
     Task<BeerEntry?> GetByIdForUserAsync(int id, string username, CancellationToken cancellationToken);
-    void Add(BeerEntry beerEntry);
-    void Remove(BeerEntry beerEntry);
+    Task AddAsync(BeerEntry beerEntry, CancellationToken cancellationToken);
+    Task RemoveAsync(BeerEntry beerEntry, CancellationToken cancellationToken);
 }

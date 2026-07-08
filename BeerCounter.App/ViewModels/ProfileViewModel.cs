@@ -34,9 +34,6 @@ public partial class ProfileViewModel : BaseViewModel
     [ObservableProperty]
     public partial string AllTimeText { get; set; }
 
-    [ObservableProperty]
-    public partial bool IsEntriesEmpty { get; set; }
-
     public ProfileViewModel(
         BeerCounterApiClient apiClient,
         AppSession session,
@@ -53,12 +50,9 @@ public partial class ProfileViewModel : BaseViewModel
         WeekText = BeerText.Format(0);
         MonthText = BeerText.Format(0);
         AllTimeText = BeerText.Format(0);
-        IsEntriesEmpty = true;
     }
 
     public ObservableCollection<DailyBreakdownItem> DailyBreakdownItems { get; } = [];
-
-    public ObservableCollection<BeerEntryListItem> Entries { get; } = [];
 
     [RelayCommand]
     private async Task AppearingAsync()
@@ -77,52 +71,6 @@ public partial class ProfileViewModel : BaseViewModel
     {
         _session.SignOut();
         _navigator.ShowLoginPage();
-    }
-
-    [RelayCommand]
-    private async Task DeleteAsync(int id)
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Remover registo",
-            "Queres remover este registo?",
-            "Remover",
-            "Cancelar");
-
-        if (!confirmed)
-        {
-            return;
-        }
-
-        IsBusy = true;
-        IsRefreshing = true;
-        ClearStatus();
-
-        try
-        {
-            var result = await _apiClient.DeleteBeerEntryAsync(id);
-
-            if (!result.IsSuccess)
-            {
-                await HandleFailureAsync(result.StatusCode, result.ErrorMessage);
-                return;
-            }
-
-            await LoadAsync(force: true);
-        }
-        catch (Exception ex)
-        {
-            ShowError($"Nao foi possivel remover o registo. {ex.Message}");
-        }
-        finally
-        {
-            IsRefreshing = false;
-            IsBusy = false;
-        }
     }
 
     private Task LoadAsync()
@@ -235,30 +183,6 @@ public partial class ProfileViewModel : BaseViewModel
             DailyBreakdownItems.Add(dailyItem);
         }
 
-        var recentEntries = myEntries
-            .OrderByDescending(entry => entry.Entry.CreatedAt)
-            .Take(25)
-            .Select(entry =>
-            {
-                var local = entry.Entry.CreatedAt.ToLocalTime();
-
-                return new BeerEntryListItem
-                {
-                    Id = entry.Entry.Id,
-                    Quantity = entry.Entry.Quantity,
-                    QuantityText = BeerText.Format(entry.Entry.Quantity),
-                    CreatedAtText = $"{local:dd/MM/yyyy HH:mm}"
-                };
-            });
-
-        Entries.Clear();
-
-        foreach (var recentEntry in recentEntries)
-        {
-            Entries.Add(recentEntry);
-        }
-
-        IsEntriesEmpty = Entries.Count == 0;
     }
 
     private async Task HandleFailureAsync(HttpStatusCode statusCode, string? message)

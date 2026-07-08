@@ -2,7 +2,7 @@ using BeerCounter.Domain.BeerEntries;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BeerCounter.Infrastructure.Persistence.Configurations;
+namespace BeerCounter.Infrastructure.Configurations;
 
 public sealed class BeerEntryConfiguration : IEntityTypeConfiguration<BeerEntry>
 {
@@ -19,6 +19,11 @@ public sealed class BeerEntryConfiguration : IEntityTypeConfiguration<BeerEntry>
             .HasColumnName("username")
             .HasMaxLength(10)
             .IsRequired();
+
+        entity.Property(beerEntry => beerEntry.RoomId)
+            .HasColumnName("room_id");
+
+        entity.HasIndex(beerEntry => beerEntry.RoomId);
 
         entity.Property(beerEntry => beerEntry.Quantity)
             .HasColumnName("quantity")
@@ -39,5 +44,10 @@ public sealed class BeerEntryConfiguration : IEntityTypeConfiguration<BeerEntry>
             .WithMany()
             .HasForeignKey(beerEntry => beerEntry.Username)
             .OnDelete(DeleteBehavior.Cascade);
+
+        entity.HasOne(beerEntry => beerEntry.Room)
+            .WithMany()
+            .HasForeignKey(beerEntry => beerEntry.RoomId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

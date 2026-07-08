@@ -16,12 +16,10 @@ public sealed class UserService : IUserService
     {
         var users = await _users.ListAsync(cancellationToken);
 
-        return users
-            .Select(user => new UserResponse
-            {
-                Username = user.Username,
-                CreatedAt = user.CreatedAt
-            })
-            .ToList();
+        return users.Select(user => new UserResponse
+        {
+            Username = user.Username,
+            CreatedAt = user.CreatedAt
+        }).ToList();
     }
 }
